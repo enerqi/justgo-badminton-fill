@@ -73,10 +73,18 @@ textarea { font-family: ui-monospace, Consolas, monospace; resize: vertical; }
 .tick { display: flex; gap: 6px; align-items: center; font-weight: 400; }
 .tick input { width: auto; }
 .row { display: flex; gap: 6px; }
-.row button { cursor: pointer; background: #f3f3f3; }
+.row button { cursor: pointer; background: #f3f3f3; transition: background-color .12s, box-shadow .12s, transform .05s; }
+.row button:hover:not(:disabled) { background: #e2e2e2; border-color: #999; }
 .row button.primary { background: #0b6bcb; color: #fff; border-color: #0b6bcb; }
-button:disabled { opacity: .5; cursor: default; }
-.close { width: auto; border: 0; background: none; cursor: pointer; font-size: 16px; }
+.row button.primary:hover:not(:disabled) { background: #0957a6; border-color: #0957a6; }
+.row button:active:not(:disabled) { transform: translateY(1px); box-shadow: inset 0 2px 3px #0003; }
+button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible {
+  outline: 2px solid #0b6bcb; outline-offset: 1px; }
+button:disabled { opacity: .5; cursor: progress; }
+.close { width: auto; border: 0; background: none; cursor: pointer; font-size: 16px; border-radius: 4px; }
+.close:hover { background: #eee; }
+.fab:hover { background: #0957a6; }
+.fab:active { transform: translateY(1px); }
 pre { margin: 0; min-height: 80px; flex: 1; overflow: auto; white-space: pre-wrap; background: #f7f7f7;
   border: 1px solid #ddd; border-radius: 4px; padding: 6px; font: 12px/1.35 ui-monospace, Consolas, monospace; }
 .hint { color: #666; font-size: 12px; }
