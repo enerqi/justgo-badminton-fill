@@ -143,6 +143,14 @@ export function mountPanel(): void {
   /** The season is the JustGo tournament the page shows (?id=499): a new season starts a new pool. */
   const season = new URLSearchParams(location.search).get("id") ?? location.pathname;
   const poolKey = (team: string): string => `${STORE}pool:${season}:${norm(team)}`;
+  /** A setting (discipline, games to) for our team: this season's choice, else the team's last one in any season
+   * (a team keeps its discipline; scoring may change between seasons, so a new season shows the last and you check). */
+  const setting = (name: string): string | null =>
+    localStorage.getItem(`${STORE}${name}:${season}:${ourTeam}`) ?? localStorage.getItem(`${STORE}${name}:${ourTeam}`);
+  const keepSetting = (name: string, value: string): void => {
+    localStorage.setItem(`${STORE}${name}:${season}:${ourTeam}`, value);
+    localStorage.setItem(`${STORE}${name}:${ourTeam}`, value);
+  };
   const showPool = (list: HTMLDataListElement, team: string): void => {
     list.replaceChildren(
       ...parsePool(localStorage.getItem(poolKey(team))).map((e) =>
@@ -240,8 +248,8 @@ export function mountPanel(): void {
     };
     if (key) localStorage.setItem(key, JSON.stringify(saved));
     if (ourTeam) {
-      localStorage.setItem(`${STORE}scoring:${ourTeam}`, scoring.value); // the division's last choice
-      localStorage.setItem(`${STORE}discipline:${ourTeam}`, discipline.value);
+      keepSetting("scoring", scoring.value);
+      keepSetting("discipline", discipline.value);
     }
   };
 
@@ -254,7 +262,7 @@ export function mountPanel(): void {
     showPool(awayList, choice?.header.away ?? "");
     discipline.value =
       parseDiscipline(saved?.discipline) ??
-      parseDiscipline(localStorage.getItem(`${STORE}discipline:${ourTeam}`)) ??
+      parseDiscipline(setting("discipline")) ??
       (saved ? "open" : guessDiscipline(ourTeam));
     overwrite.checked = false; // a choice for one run, never remembered
     layout();
@@ -265,7 +273,7 @@ export function mountPanel(): void {
       input.value = saved?.away[i] ?? "";
     });
     scores.value = saved?.scores ?? "";
-    scoring.value = String(parseScoring(saved?.scoring ?? localStorage.getItem(`${STORE}scoring:${ourTeam}`)));
+    scoring.value = String(parseScoring(saved?.scoring ?? setting("scoring")));
   };
 
   const readForm = (): Result<FillInput, FormProblem> => {
