@@ -1,0 +1,28 @@
+# Push a tag like v0.2.0 (matching package.json's version) to publish dist/justgo-badminton-fill.user.js as a release
+# asset. The userscript's @updateURL points at the latest release's asset, so installed copies update themselves.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bunx biome ci .
+      - run: bunx tsc --noEmit
+      - run: bun test
+      - name: Tag matches package.json version
+        run: test "v$(bun -e 'console.log(require("./package.json").version)')" = "${GITHUB_REF_NAME}"
+      - run: bun run build.ts
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/justgo-badminton-fill.user.js
+          generate_release_notes: true

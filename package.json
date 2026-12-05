@@ -1,0 +1,24 @@
+{
+  "name": "justgo-badminton-fill",
+  "version": "0.1.0",
+  "description": "Unofficial: fill a Badminton England league fixture's players and scores on JustGo. Never submits.",
+  "author": "enerqi",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/enerqi/justgo-badminton-fill.git"
+  },
+  "scripts": {
+    "build": "bun run build.ts",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@types/bun": "^1.4.5",
+    "fast-check": "^4.11.0",
+    "typescript": "^7.0.2"
+  }
+}
