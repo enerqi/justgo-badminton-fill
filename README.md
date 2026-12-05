@@ -66,7 +66,7 @@ delete everything in the editor, paste the whole file in, and save.
 ### 3. Check it works
 
 Log in to JustGo and open your division's **Fixtures and Results** page. A blue **Fill results** button appears
-at the bottom right. No button? Reload the page, and check the manager's icon shows the script as enabled.
+at the bottom right. The button only shows while fixtures are listed, so not on other tabs. No button? Reload the page, and check the manager's icon shows the script as enabled.
 
 ## Use
 

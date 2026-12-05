@@ -56,6 +56,7 @@ const DISCIPLINE_LABELS: Record<Discipline, string> = {
 const CSS = `
 :host { all: initial; }
 * { box-sizing: border-box; font: 13px/1.35 system-ui, sans-serif; }
+.fab[hidden] { display: none; }
 .fab { position: fixed; right: 16px; bottom: 16px; z-index: 2147483000; padding: 10px 14px; border: 0;
   border-radius: 20px; background: #0b6bcb; color: #fff; cursor: pointer; box-shadow: 0 2px 8px #0004; }
 .panel { position: fixed; right: 16px; top: 64px; bottom: 16px; width: 380px; z-index: 2147483000; display: none;
@@ -307,6 +308,7 @@ export function mountPanel(): void {
       actions.forEach((b) => {
         b.disabled = true;
       });
+      running = true; // the panel stays open while a run works, whatever the page does
       const key = `${STORE}audit:last`;
       entries = [];
       const onAudit = auditTo(key, entries);
@@ -332,6 +334,7 @@ export function mountPanel(): void {
       actions.forEach((b) => {
         b.disabled = false;
       });
+      running = false;
       if (entries.length) {
         const count = (what: AuditEntry["what"]) => entries.filter((e) => e.what === what).length;
         log(
@@ -341,6 +344,22 @@ export function mountPanel(): void {
       }
     }
   };
+
+  // The button shows only while the page lists fixtures. Workbench.mvc/Show hosts many JustGo pages, and switching
+  // tabs (Fixtures, Standings, ...) changes the page without a reload, so it watches the page rather than the URL.
+  const fab = $<HTMLButtonElement>(".fab");
+  let running = false;
+  let pending = 0;
+  const showWhenFixtures = (): void => {
+    pending = 0;
+    const listed = fixtureRows().length > 0;
+    fab.hidden = !listed;
+    if (!listed && !running) panel.classList.remove("open");
+  };
+  showWhenFixtures();
+  new MutationObserver(() => {
+    if (!pending) pending = window.setTimeout(showWhenFixtures, 300); // one check per burst of changes
+  }).observe(document.body, { childList: true, subtree: true });
 
   $(".fab").addEventListener("click", () => {
     panel.classList.toggle("open");

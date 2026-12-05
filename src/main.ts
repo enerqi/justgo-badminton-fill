@@ -6,7 +6,8 @@ declare global {
   }
 }
 
-// Only on the division's Fixtures and Results page (the site links it as "justgo.com//Workbench.mvc/Show/...").
+// JustGo's Workbench pages (the site links them as "justgo.com//Workbench.mvc/Show/..."). The panel's button shows
+// only while the page lists fixtures: see mountPanel.
 if (/Workbench\.mvc\/Show/i.test(location.pathname) && !window.__justgoBadmintonFill) {
   window.__justgoBadmintonFill = true;
   mountPanel();
