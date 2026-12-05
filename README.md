@@ -109,9 +109,10 @@ left on by accident. All this only works before you Submit (see below).
 
 ## What it will never do
 
-**It never submits.** After Submit the fixture moves to _Awaiting opposition verification_ and is no longer
-yours to edit: the opposition checks it. So the script leaves Submit, and every other change of status, to you,
-and blocks any attempt to make one while it works.
+**It never submits.** Submitting takes two clicks on JustGo: **Submit for awaiting result** moves the fixture
+from _Pending_ to _Awaiting Result_, and the next submit moves it to _Awaiting opposition verification_, after
+which it is no longer yours to edit: the opposition checks it. The script only works on Pending fixtures, leaves
+both submits (and every other change of status) to you, and blocks any attempt to make one while it works.
 
 - It works only inside the fixture you picked, and only while it is Pending. It clicks that fixture's expand
   arrow, the player lookup and SCORES buttons, and in the popups the search box, checkboxes, DONE, CANCEL, OK
