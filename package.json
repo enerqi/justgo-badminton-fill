@@ -1,6 +1,6 @@
 {
   "name": "justgo-badminton-fill",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Unofficial: fill a Badminton England league fixture's players and scores on JustGo. Never submits.",
   "author": "enerqi",
   "license": "MIT",

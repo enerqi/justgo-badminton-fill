@@ -6,6 +6,8 @@ export const SEL = {
   statusBadge: '[id*="-statusName-"]',
   rubber: ".fixture-match-result-capturer",
   rubberTitle: 'input[placeholder="Match Name"]',
+  readOnlyTitle: '[id$="-readOnlyMatchName"]', // a finished fixture's rubber title, as text
+  readOnlyPlayers: "span.align-self-center", // a finished fixture's two pairs, "Name,Name": home then away
   scoreBtn: 'button[id$="-score"]',
   scoreDetails: '[id$="-scoreDetails"]',
   modal: "#gm-modal.show",

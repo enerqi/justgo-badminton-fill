@@ -72,7 +72,8 @@ at the bottom right. The button only shows while fixtures are listed, so not on 
 ## Use
 
 1. On the Fixtures and Results page, click **Fill results**.
-2. Pick the fixture. Only your team's _Pending_ home fixtures are listed: by convention the home team enters
+2. Open the fixture on the page (click its bar), or pick it in the panel: the panel follows the fixture you open.
+   Only your team's _Pending_ home fixtures are listed: by convention the home team enters
    the result, and only a Pending fixture can be edited.
 3. Check the **Discipline** (guessed from your team's name, then remembered):
    - **Open or mixed**: three pairs, 9 rubbers.
@@ -82,8 +83,9 @@ at the bottom right. The button only shows while fixtures are listed, so not on 
    Enter the players as numbered on the scoresheet. You never type who plays which rubber: each rubber's title on
    JustGo ("Pair 2 v Pair 3", "W1+W3 v W2+W4") says that. Use names exactly as JustGo has them ("Jonathan", not
    "Jon"). As you type, the box suggests players already confirmed on JustGo this season for that team (your
-   team's and each opponent's, spelt as JustGo has them); a name joins the suggestions once a Dry run or Fill
-   has found it.
+   team's and each opponent's, spelt as JustGo has them). Press **Learn names from finished fixtures** once to
+   fill the suggestions from the season so far: it opens and closes each finished fixture to read its players, and
+   saves nothing. After that, every Dry run or Fill adds the names it confirms.
 4. Scores: one line per rubber, home score first, top to bottom as JustGo lists the rubbers. Separators can be
    anything: `18-21 21-16 21-18`, `18 21, 21 16, 21 18` and `18 21 21 16 21 18` are all the same. Leave the box
    empty to fill names only.

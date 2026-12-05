@@ -1,6 +1,6 @@
 /** The "Fill results" panel. Lives in a shadow root so the site's CSS and ours cannot affect each other. */
 
-import { fixtureRows, StopError, textOf } from "./dom";
+import { fixtureRows, SEL, StopError, textOf } from "./dom";
 import {
   type AuditEntry,
   addToPool,
@@ -30,6 +30,7 @@ import {
   teamInEvery,
 } from "./domain";
 import { Filler } from "./filler";
+import { learnNames } from "./learner";
 
 const STORE = "justgo-fill:v1:"; // the name before the rename: changing it would lose saved forms
 
@@ -110,6 +111,7 @@ export function mountPanel(): void {
     <button class="dry" type="button">Dry run</button>
     <button class="fill primary" type="button">Fill</button>
   </div>
+  <div class="row"><button class="learn" type="button" title="Opens and closes each finished fixture to read its players; saves nothing">Learn names from finished fixtures</button></div>
   <pre class="log"></pre>
 </div>`;
 
@@ -125,13 +127,15 @@ export function mountPanel(): void {
   const discipline = $<HTMLSelectElement>(".discipline");
   const overwrite = $<HTMLInputElement>(".overwrite");
   const logBox = $<HTMLPreElement>(".log");
-  const actions = [".check", ".dry", ".fill", ".refresh"].map((s) => $<HTMLButtonElement>(s));
+  const actions = [".check", ".dry", ".fill", ".refresh", ".learn"].map((s) => $<HTMLButtonElement>(s));
   const homeGrid = $<HTMLDivElement>(".pairs.home");
   const awayGrid = $<HTMLDivElement>(".pairs.away");
   let homeInputs: HTMLInputElement[] = [];
   let awayInputs: HTMLInputElement[] = [];
   let choices: Choice[] = [];
   let ourTeam = "";
+  let lastExpanded = ""; // row id of the fixture clicked last (its bar or its editor)
+  let shown = ""; // the select value the form shows: saved before the select moves on
   const homeList = Object.assign(document.createElement("datalist"), { id: "pool-home" });
   const awayList = Object.assign(document.createElement("datalist"), { id: "pool-away" });
   root.append(homeList, awayList);
@@ -146,15 +150,12 @@ export function mountPanel(): void {
       ),
     );
   };
-  const remember = (choice: Choice, confirmed: { home: Set<string>; away: Set<string> }): void => {
+  const remember = (header: FixtureHeader, confirmed: { home: Iterable<string>; away: Iterable<string> }): void => {
     for (const side of ["home", "away"] as const) {
       const names = [...confirmed[side]];
       if (!names.length) continue;
-      const key = poolKey(choice.header[side]);
-      localStorage.setItem(
-        key,
-        JSON.stringify(addToPool(parsePool(localStorage.getItem(key)), names, choice.header.day)),
-      );
+      const key = poolKey(header[side]);
+      localStorage.setItem(key, JSON.stringify(addToPool(parsePool(localStorage.getItem(key)), names, header.day)));
     }
   };
 
@@ -198,7 +199,29 @@ export function mountPanel(): void {
       log(`Only ${rows.length} fixtures on the page so far: wait for the list to load, then press ↻.`);
     if (all.length < rows.length) log(`${rows.length - all.length} fixture rows could not be read.`);
     if (!choices.length) log("No Pending home fixtures found.");
+    select.value = String(Math.max(0, preferredChoice()));
     loadForm();
+  };
+
+  /** The fixture you last clicked, else one that is open on the page, else the first: -1 if none. */
+  const preferredChoice = (): number => {
+    const last = choices.findIndex((c) => c.rowId === lastExpanded);
+    if (last >= 0) return last;
+    return choices.findIndex((c) =>
+      document.getElementById(c.rowId.replace("-box-", "-match-result-"))?.classList.contains("show"),
+    );
+  };
+
+  /** Switch the panel to fixture `rowId` if it is one of the choices, keeping what was typed for the old one. */
+  const follow = (rowId: string): void => {
+    const i = choices.findIndex((c) => c.rowId === rowId);
+    const choice = choices[i];
+    if (!choice || i === Number(select.value)) return;
+    saveForm();
+    select.value = String(i);
+    loadForm();
+    logBox.textContent = "";
+    log(`Now on ${describe(choice.header)}, the fixture you opened.`);
   };
 
   const formKey = (): string | null => {
@@ -223,6 +246,7 @@ export function mountPanel(): void {
   };
 
   const loadForm = (): void => {
+    shown = select.value;
     const key = formKey();
     const saved = key ? (JSON.parse(localStorage.getItem(key) ?? "null") as Saved | null) : null;
     const choice = choices[Number(select.value)];
@@ -324,7 +348,7 @@ export function mountPanel(): void {
       try {
         await filler.run();
       } finally {
-        remember(choice, filler.confirmed); // names confirmed before a stop are still right
+        remember(choice.header, filler.confirmed); // names confirmed before a stop are still right
         loadForm();
       }
     } catch (e) {
@@ -361,13 +385,43 @@ export function mountPanel(): void {
     if (!pending) pending = window.setTimeout(showWhenFixtures, 300); // one check per burst of changes
   }).observe(document.body, { childList: true, subtree: true });
 
+  // Follow the fixture you open on the page: the panel then means the one in front of you.
+  document.addEventListener(
+    "click",
+    (e) => {
+      // Any click in a fixture: its bar (the arrow or anywhere else that toggles it) or its open editor.
+      const row = (e.target as Element | null)?.closest?.(SEL.fixtureRow);
+      if (!(row instanceof HTMLElement) || !row.querySelector(SEL.expandBtn)) return;
+      // A click on the bar may close the fixture as well as open it: follow it only if it ends up open, once
+      // Bootstrap's open/close animation ("collapsing") is over.
+      const editor = document.getElementById(row.id.replace("-box-", "-match-result-"));
+      const settle = (tries: number): void => {
+        if (editor?.classList.contains("collapsing") && tries > 0) {
+          window.setTimeout(() => settle(tries - 1), 100);
+          return;
+        }
+        if (!editor?.classList.contains("show")) return;
+        lastExpanded = row.id;
+        if (panel.classList.contains("open") && !running) follow(row.id);
+      };
+      window.setTimeout(() => settle(20), 50);
+    },
+    true,
+  );
+
   $(".fab").addEventListener("click", () => {
     panel.classList.toggle("open");
     if (panel.classList.contains("open")) refresh();
   });
   $(".close").addEventListener("click", () => panel.classList.remove("open"));
   $(".refresh").addEventListener("click", refresh);
-  select.addEventListener("change", loadForm);
+  select.addEventListener("change", () => {
+    const next = select.value;
+    select.value = shown;
+    saveForm(); // what was typed for the fixture being left
+    select.value = next;
+    loadForm();
+  });
   discipline.addEventListener("change", () => {
     const [home, away] = [homeInputs.map((i) => i.value), awayInputs.map((i) => i.value)];
     layout(); // keeps what was typed, as far as the new layout has room
@@ -381,6 +435,29 @@ export function mountPanel(): void {
   $(".check").addEventListener("click", () => go("check"));
   $(".dry").addEventListener("click", () => go("dry"));
   $(".fill").addEventListener("click", () => go("fill"));
+  $(".learn").addEventListener("click", async () => {
+    logBox.textContent = "";
+    entries = [];
+    actions.forEach((b) => {
+      b.disabled = true;
+    });
+    running = true;
+    try {
+      const learned = await learnNames(log, auditTo(`${STORE}audit:last`, entries));
+      for (const fixture of learned) remember(fixture.header, fixture);
+      const teams = new Set(learned.flatMap((f) => [norm(f.header.home), norm(f.header.away)]));
+      log(`Done: names from ${learned.length} fixtures, ${teams.size} teams. Name boxes now suggest them.`);
+    } catch (e) {
+      log(`STOPPED: ${e instanceof StopError ? e.message : String(e)}`);
+      if (!(e instanceof StopError)) console.error(e);
+    } finally {
+      running = false;
+      actions.forEach((b) => {
+        b.disabled = false;
+      });
+      loadForm(); // refreshes the suggestion lists
+    }
+  });
 }
 
 /** One row per lineup slot: "Pair 1" with two name inputs, or "W1" with one. Replaces the grid's contents. */

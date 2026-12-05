@@ -21,6 +21,7 @@ import {
   membersIn,
   type Pair,
   type Points,
+  pairNames,
   parseHeader,
   parsePairing,
   parsePool,
@@ -348,4 +349,10 @@ describe("name pool", () => {
       { name: "A B", day: d("2026-11-30") },
     ]);
   });
+});
+
+test("pairNames reads a finished fixture's pair", () => {
+  expect(pairNames("Tom Archer,Sam  Fletcher")).toEqual(["Tom Archer", "Sam Fletcher"]);
+  expect(pairNames(" Tom Archer , ")).toEqual(["Tom Archer"]);
+  expect(pairNames("")).toEqual([]);
 });

@@ -285,6 +285,13 @@ export function addToPool(pool: readonly PoolEntry[], names: readonly string[], 
     .slice(0, cap);
 }
 
+/** The players in a pair as a finished fixture shows them ("Ben Sanders,Chris White"), spacing tidied. */
+export const pairNames = (text: string): string[] =>
+  text
+    .split(",")
+    .map((n) => n.split(/\s+/).join(" ").trim())
+    .filter(Boolean);
+
 /** A pool read back from storage; anything malformed is dropped rather than trusted. */
 export function parsePool(json: string | null): PoolEntry[] {
   try {
