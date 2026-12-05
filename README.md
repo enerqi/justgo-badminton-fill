@@ -1,26 +1,40 @@
 # justgo-badminton-fill
 
-A userscript that adds a **Fill results** panel to the Badminton England (JustGo) league
-_Fixtures and Results_ page. Pick a Pending home fixture, type each side's players and the scores, and it
-fills every rubber's players and scores for you. It never submits: you review and click
-Submit yourself. Unofficial: not made or supported by JustGo or Badminton England.
+Entering a league result on JustGo is slow. Each player plays several rubbers, so the same name is entered
+again and again, and each entry is its own popup: open it, search, wait, tick the name, DONE. Then each rubber's scores are
+another popup. A 9-rubber fixture is 18 player popups (36 name searches) and 9 score popups, about 27 popups in
+all. It's easy to tick the wrong person when the search lists several similar names.
+
+This userscript adds a **Fill results** panel to the Badminton England (JustGo) league _Fixtures and Results_
+page. You type each player once, by their scoresheet position, and the scores as plain lines of numbers. It then
+works through every popup for you, picking only exact name matches. It never submits: you review the fixture and
+click Submit yourself.
+
+Unofficial: not made or supported by JustGo or Badminton England.
+
+<img src="docs/panel.png" alt="The Fill results panel: fixture picker, discipline, home and away players, nine lines of scores, and the Check result" width="380">
+
+_The panel after **Check**, with made-up names._
 
 ## What you need
 
 - A computer (not a phone) with Firefox, Chrome or Edge, and your JustGo login.
-- About five minutes, once, to install two things: a _userscript manager_ (a browser add-on that runs small
-  scripts on websites you choose) and this script. The script only runs on `badmintonengland.justgo.com`.
+- About five minutes, once, to install two things: Tampermonkey (a browser add-on that runs small scripts on
+  websites you choose) and this script. The script only runs on `badmintonengland.justgo.com`.
 
 ## Install
 
-### 1. Install a userscript manager (once per browser)
+### 1. Install Tampermonkey (once per browser)
 
-**Firefox**: install [Violentmonkey](https://addons.mozilla.org/firefox/addon/violentmonkey/) or
-[Tampermonkey](https://addons.mozilla.org/firefox/addon/tampermonkey/) from Firefox Add-ons and click **Add**.
-Nothing else to set up.
+[Tampermonkey](https://www.tampermonkey.net/) is the most widely used userscript manager. It's free, and the
+same in every browser.
 
-**Chrome or Edge**: install [Tampermonkey](https://www.tampermonkey.net/) from the Chrome Web Store or Edge
-Add-ons. Chrome and Edge then need one extra switch before any userscript can run:
+**Firefox**: install [Tampermonkey from Firefox Add-ons](https://addons.mozilla.org/firefox/addon/tampermonkey/)
+and click **Add**. Nothing else to set up.
+
+**Chrome or Edge**: install Tampermonkey from the Chrome Web Store or Edge Add-ons (the
+[Tampermonkey site](https://www.tampermonkey.net/) links the right one for your browser). Chrome and Edge then
+need one extra switch before any userscript can run:
 
 1. Right-click the Tampermonkey icon in the toolbar (it may be under the jigsaw-piece icon) and choose
    **Manage extension**.
@@ -29,12 +43,14 @@ Add-ons. Chrome and Edge then need one extra switch before any userscript can ru
 
 Tampermonkey's own help page has pictures: [Tampermonkey FAQ Q209](https://www.tampermonkey.net/faq.php?q=Q209).
 
-**Mac**: Firefox, Chrome and Edge work exactly as above. **Safari** (untested): install the free
-[Userscripts](https://apps.apple.com/app/userscripts/id1463298887) app from the Mac App Store, open it once, then
-in Safari choose **Settings > Extensions**, tick **Userscripts** and allow it on `badmintonengland.justgo.com`.
-To install the script in step 2, open the link, click the Userscripts icon in Safari's toolbar and choose
-**Install**. If the script can't work in your browser, the panel says "network guard not working" and stops
-before saving anything; use Firefox or Chrome instead.
+**Mac**: Firefox, Chrome and Edge work exactly as above. **Safari** (untested): Tampermonkey costs money there,
+so use the free [Userscripts](https://apps.apple.com/app/userscripts/id1463298887) app from the Mac App Store
+instead. Open it once, then in Safari choose **Settings > Extensions**, tick **Userscripts** and allow it on
+`badmintonengland.justgo.com`. To install the script in step 2, open the link, click the Userscripts icon in
+Safari's toolbar and choose **Install**. If the script can't work in your browser, the panel says "network guard
+not working" and stops before saving anything; use Firefox or Chrome instead.
+
+Already use another userscript manager, such as Violentmonkey? That works too.
 
 ### 2. Install the script
 
