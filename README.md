@@ -14,7 +14,8 @@ Unofficial: not made or supported by JustGo or Badminton England.
 
 <img src="docs/panel.png" alt="The Fill results panel: fixture picker, discipline, home and away players, nine lines of scores, and the Check result" width="380">
 
-_The panel after **Check**, with made-up names._
+_The panel after **Check**, with made-up names. The scores show some of the ways you can type them: dashes,
+commas, colons or just spaces, a leading rubber number, a # comment. Mix them as you like._
 
 ## What you need
 
