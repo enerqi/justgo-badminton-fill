@@ -29,6 +29,13 @@ Add-ons. Chrome and Edge then need one extra switch before any userscript can ru
 
 Tampermonkey's own help page has pictures: [Tampermonkey FAQ Q209](https://www.tampermonkey.net/faq.php?q=Q209).
 
+**Mac**: Firefox, Chrome and Edge work exactly as above. **Safari** (untested): install the free
+[Userscripts](https://apps.apple.com/app/userscripts/id1463298887) app from the Mac App Store, open it once, then
+in Safari choose **Settings > Extensions**, tick **Userscripts** and allow it on `badmintonengland.justgo.com`.
+To install the script in step 2, open the link, click the Userscripts icon in Safari's toolbar and choose
+**Install**. If the script can't work in your browser, the panel says "network guard not working" and stops
+before saving anything; use Firefox or Chrome instead.
+
 ### 2. Install the script
 
 Open the [latest `justgo-badminton-fill.user.js`](https://github.com/enerqi/justgo-badminton-fill/releases/latest/download/justgo-badminton-fill.user.js).

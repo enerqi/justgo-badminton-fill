@@ -73,6 +73,8 @@ export class Filler {
     try {
       await this.open();
       this.guard.install(() => ({ fixture: this.fixture, saveExpected: this.saveExpected }));
+      const unguarded = this.guard.verify();
+      if (unguarded) throw new StopError(`network guard not working, so nothing was saved: ${unguarded}`);
       window.confirm = () => false; // any "are you sure?" the site asks is answered No
       window.alert = () => {};
       for (let n = 1; n <= this.fmt.rubbers; n++) {
